@@ -38,11 +38,20 @@ export const main = sdk.setupMain(async ({ effects }) => {
     : null
 
   if (localOnly && !bitcoinPeerAddress) {
-    throw new Error(
-      i18n(
-        'The local Bitcoin peer interface is unavailable. Install or update Bitcoin, or select Bisq network fallback in Configure Bitcoin Connection.',
-      ),
-    )
+    return sdk.Daemons.of(effects).addHealthCheck('primary', {
+      ready: {
+        display: i18n('Bisq Desktop'),
+        gracePeriod: 0,
+        trigger: sdk.trigger.onceTrigger,
+        fn: () => ({
+          result: 'failure',
+          message: i18n(
+            'The local Bitcoin peer interface is unavailable. Install or update Bitcoin, or select Bisq network fallback in Configure Bitcoin Connection.',
+          ),
+        }),
+      },
+      requires: [],
+    })
   }
 
   const heapMiB = Math.max(

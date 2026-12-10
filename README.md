@@ -137,6 +137,8 @@ Install seeds `store.json` and raises two critical tasks: **Set your admin passw
 
 Startup then runs in two steps. A oneshot checks that Bitcoin's peer listener is actually reachable — polling for roughly a minute in local-only mode, and doing nothing at all in fallback mode — and the desktop daemon only starts if it succeeds. **Local-only mode fails closed:** if your node cannot be reached, Bisq refuses to start rather than quietly falling back to strangers' Bitcoin peers.
 
+When Bitcoin's peer interface is absent altogether — Bitcoin is not installed, or its version predates the interface — `main` starts nothing and fails the **Bisq Desktop** check with the steps to fix it. `main` re-runs on its own once Bitcoin provides the interface or fallback mode is saved.
+
 Once the desktop opens, Bisq's own first-run wizard runs inside it. The first connection to the P2P trading network takes several minutes and is not something the package can shorten.
 
 For local-only setup, install Bitcoin, complete both Bisq setup tasks, then enable Bloom filters from the task on Bitcoin's page. Start Bitcoin before starting Bisq.
@@ -159,6 +161,7 @@ Generates a new random password for the desktop login and shows it once. Run it 
 Chooses between your own node and the Bisq network's Bitcoin peers. Run it if you do not run Bitcoin on this server, or to move back to your node once you do.
 
 - **What it changes:** `bitcoinConnectionMode` in `store.json`. That single value drives three things at once: whether Bitcoin is a StartOS dependency, whether the bloom-filter task exists, and what `bisq.properties` is regenerated as.
+- **When it refuses:** saving local-only fails while Bitcoin's peer interface is absent, and the stored mode stays as it was.
 - **Cost:** the service restarts, and Bisq reconnects to a different Bitcoin source.
 - **Repeat safety:** idempotent; the last choice wins.
 - **What to know before switching to fallback:** you gain the ability to run without a local node, and you give up the trusted, private chain source. Bisq will be asking remote peers about your wallet's addresses, over Tor.
@@ -197,7 +200,9 @@ One check, on the desktop.
 
 The check reports whether Selkies is serving, which is not the same as Bisq being usable: the desktop can be up while Bisq is still starting inside it, and the JavaFX window can take a while to appear. A green check with a blank desktop is a normal early state, not a fault.
 
-Nothing here reports on Bisq's connection to Bitcoin or to the P2P network. The Bitcoin connection is checked once, by the startup oneshot, and after that Bisq's own UI is the place to see it.
+In local-only mode without Bitcoin's peer interface, `primary` is a standalone check that fails at once with the steps to fix it, and nothing else runs.
+
+Otherwise nothing here reports on Bisq's connection to Bitcoin or to the P2P network. The Bitcoin connection is checked once, by the startup oneshot, and after that Bisq's own UI is the place to see it.
 
 ## Backups and Restore
 
@@ -214,7 +219,7 @@ A restored instance does not re-raise the password task, since the password came
 1. **x86_64 only.** This package includes the upstream x86_64 Debian build.
 2. **It is a desktop application in a browser, not a web app.** Latency, clipboard behavior, and window management are Selkies' rather than Bisq's, and the experience differs from a native install.
 3. **`bisq.properties` is regenerated on every start.** Hand edits to the Bitcoin connection do not persist; use the action.
-4. **Local-only mode fails closed.** An unreachable local node stops the service instead of silently using remote peers.
+4. **Local-only mode fails closed.** A missing or unreachable local node keeps Bisq from starting instead of silently using remote peers.
 5. **The desktop is not a general-purpose one.** Terminals, sudo, and the applications sidebar are disabled; file transfer is not.
 6. **A machine of 8 GB or better is required.** Bisq's heap is 4 GiB there, rising to at most 8 GiB on larger machines, and DAO state can consume it, with the desktop stack on top.
 7. **First launch is slow** — joining the P2P trading network takes several minutes, every time on a fresh install.
@@ -269,8 +274,9 @@ actions:
   - configure-bitcoin-connection
   - configure-tor-sandbox
 tasks:
-  - { action: set-password, severity: critical }
+  - { action: set-password, severity: critical } # install only
+  - { action: configure-bitcoin-connection, severity: critical } # install only
   - { action: bitcoind:autoconfig, severity: critical } # on Bitcoin's page, recurring
 health_checks:
-  - primary # displayed "Bisq Desktop"
+  - primary # displayed "Bisq Desktop"; fails at once while local-only lacks Bitcoin's peer interface
 ```
