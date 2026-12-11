@@ -41,6 +41,10 @@ const dict = {
 
   // dependencies.ts
   'Enable bloom filters so Bisq can use your Bitcoin service': 18,
+
+  // Bitcoin connection setup
+  'Choose how Bisq connects to Bitcoin before starting': 25,
+  'The local Bitcoin peer interface is unavailable. Install or update Bitcoin, or select Bisq network fallback in Configure Bitcoin Connection.': 26,
 } as const
 
 /**

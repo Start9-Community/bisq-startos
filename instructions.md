@@ -17,10 +17,10 @@ Bisq is a JavaFX desktop application. This package runs it inside a browser-acce
 ## Getting set up
 
 1. Make sure your StartOS server has at least 8 GB of memory. Bisq needs this capacity to synchronize and monitor DAO state reliably.
-2. Install **Bitcoin** first if you have not already. The default local-only mode requires it to be installed, running, and configured to serve Bloom filters. StartOS presents a critical task that applies this Bitcoin setting.
-3. If you cannot use a local Bitcoin node, run **Configure Bitcoin Connection** and select **Bisq network fallback**. This mode uses remote Bisq Bitcoin peers over Tor and does not require the Bitcoin service.
-4. After install, StartOS posts a critical task **Set your admin password**. Run it and copy the generated `bisq` username and password to a password manager — you'll need them to log into the desktop.
-5. Start the service and open the **Bisq Desktop** interface. Enter the `bisq` username and the password from step 4 when your browser prompts for credentials.
+2. After installing Bisq, open the **Choose how Bisq connects to Bitcoin before starting** task. In **Configure Bitcoin Connection**, choose **Local node only (recommended)** or **Bisq network fallback**. Fallback uses remote Bisq Bitcoin peers over Tor. Those peers receive queries for your wallet's addresses.
+3. For local mode, install or update **Bitcoin** if Bisq reports that its private peer interface is unavailable. Once you've saved local mode, complete the task on Bitcoin's page to enable Bloom filters, then make sure Bitcoin is running.
+4. Complete **Set your admin password** and save the generated `bisq` username and password.
+5. Start Bisq and open **Bisq Desktop**. Enter the credentials when your browser prompts for them.
 6. Bisq's own first-run wizard appears in the desktop. Walk through it to create or restore a wallet. The first connection to the P2P trading network can take several minutes.
 
 ## Using Bisq

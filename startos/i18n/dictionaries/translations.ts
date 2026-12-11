@@ -27,6 +27,8 @@ export default {
     22: 'Configurar aislamiento de Tor',
     23: 'Activa el aislamiento de Tor o desactívalo para recuperar la conexión.',
     24: 'Cambiar este ajuste reinicia Bisq. Desactivar el aislamiento permite que un proceso Tor comprometido acceda a tu monedero y tus claves. Vuelve a activarlo cuando se resuelva el problema de compatibilidad.',
+    25: 'Elige cómo se conecta Bisq a Bitcoin antes de iniciarlo',
+    26: 'La interfaz local de pares Bitcoin no está disponible. Instala o actualiza Bitcoin, o selecciona Alternativa de red Bisq en Configurar conexión a Bitcoin.',
   },
   de_DE: {
     0: 'Starte Bisq!',
@@ -54,6 +56,8 @@ export default {
     22: 'Tor-Sandbox konfigurieren',
     23: 'Tor isolieren oder die Isolation deaktivieren, um die Verbindung wiederherzustellen.',
     24: 'Diese Änderung startet Bisq neu. Ohne Sandbox kann ein kompromittierter Tor-Prozess auf Ihre Wallet und Schlüssel zugreifen. Nach Behebung des Kompatibilitätsproblems wieder aktivieren.',
+    25: 'Legen Sie vor dem Start fest, wie Bisq eine Verbindung zu Bitcoin herstellt',
+    26: 'Die lokale Bitcoin-Peer-Schnittstelle ist nicht verfügbar. Installieren oder aktualisieren Sie Bitcoin oder wählen Sie unter Bitcoin-Verbindung konfigurieren die Bisq-Netzwerk-Alternative.',
   },
   pl_PL: {
     0: 'Uruchamianie Bisq!',
@@ -81,6 +85,8 @@ export default {
     22: 'Skonfiguruj izolację Tora',
     23: 'Włącz izolację Tora lub wyłącz ją, aby przywrócić połączenie.',
     24: 'Zmiana tego ustawienia uruchamia Bisq ponownie. Wyłączenie izolacji umożliwia przejętemu procesowi Tora dostęp do portfela i kluczy. Włącz ją ponownie po rozwiązaniu problemu ze zgodnością.',
+    25: 'Przed uruchomieniem wybierz sposób połączenia Bisq z Bitcoinem',
+    26: 'Interfejs lokalnego węzła Bitcoin jest niedostępny. Zainstaluj lub zaktualizuj Bitcoin albo wybierz tryb awaryjny sieci Bisq w działaniu Skonfiguruj połączenie z Bitcoinem.',
   },
   fr_FR: {
     0: 'Démarrage de Bisq !',
@@ -108,5 +114,7 @@ export default {
     22: 'Configurer l’isolation de Tor',
     23: 'Activez l’isolation de Tor ou désactivez-la pour rétablir la connexion.',
     24: 'Ce changement redémarre Bisq. Sans isolation, un processus Tor compromis peut accéder à votre portefeuille et à vos clés. Réactivez-la une fois le problème de compatibilité résolu.',
+    25: 'Choisissez comment Bisq se connecte à Bitcoin avant de le démarrer',
+    26: 'L’interface locale de pairs Bitcoin est indisponible. Installez ou mettez à jour Bitcoin, ou sélectionnez Repli sur le réseau Bisq dans Configurer la connexion Bitcoin.',
   },
 } satisfies Record<string, LangDict>

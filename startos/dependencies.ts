@@ -5,6 +5,7 @@ import {
 } from './fileModels/store.json'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
+import { getBitcoinPeerBridgeAddress } from './utils'
 
 const bitcoind = sdk.Dependency.optional('bitcoind', {
   description:
@@ -22,6 +23,11 @@ const bitcoind = sdk.Dependency.optional('bitcoind', {
       .read((store) => store.bitcoinConnectionMode)
       .const(effects)) ?? defaultBitcoinConnectionMode) === 'local-only',
 }).withInit(async (effects) => {
+  if (!(await getBitcoinPeerBridgeAddress(effects).const())) {
+    await sdk.action.clearTask(effects, 'bitcoind:autoconfig')
+    return
+  }
+
   await sdk.action.createTask(effects, 'bitcoind', autoconfig, 'critical', {
     input: {
       kind: 'partial',

@@ -7,14 +7,12 @@ import { sdk } from './sdk'
 
 export const uiPort = 3000
 
-export const getBitcoinPeerBridgeAddress = async (effects: T.Effects) =>
-  sdk.host
-    .getBridgeAddress(effects, {
-      packageId: 'bitcoind',
-      hostId: btcPeerLocalHostId,
-      internalPort: btcPeerPortLocal,
-    })
-    .const()
+export const getBitcoinPeerBridgeAddress = (effects: T.Effects) =>
+  sdk.host.getBridgeAddress(effects, {
+    packageId: 'bitcoind',
+    hostId: btcPeerLocalHostId,
+    internalPort: btcPeerPortLocal,
+  })
 
 // Bisq's provided Bitcoin peers for the packaged upstream release. Supplying
 // them explicitly makes switching away from a previously persisted custom

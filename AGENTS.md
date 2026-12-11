@@ -36,6 +36,6 @@ verified, tried, and decided belongs in the commit message and the PR body.
 
 - **Keep `runAsInit: true`.** The base image is s6-overlay, which must be PID 1; without it nothing in the desktop comes up.
 - **Keep `root/defaults/autostart` unconditional.** It overwrites the persisted copy on every launch so an upgraded volume never keeps an obsolete startup script; generating `bisq.properties` and clearing Bisq's stale `.lock`/`.pid` files belong there, not in `main.ts`.
-- **Don't relax the local-only failure path** (`check-bitcoin-node` and the throw in `main.ts`): Bisq must never reach remote Bitcoin peers with the user's wallet addresses when they chose their own node.
+- **Keep local-only mode fail closed.** Return a failing `primary` health check from `main.ts` while Bitcoin's peer interface is absent. Keep `check-bitcoin-node` as the reachability gate before the desktop starts. Both protect wallet addresses from being sent to remote Bitcoin peers in local-only mode.
 - **Don't loosen the Selkies hardening env** (`DISABLE_SUDO`, `DISABLE_TERMINALS`, `SELKIES_COMMAND_ENABLED=false`, the sidebar flags): it keeps the webtop from being a shell on the box. `SELKIES_FILE_TRANSFERS` stays on for wallet exports.
 - **Keep `bisq` in the manifest's `volumes`, though nothing mounts it.** The `1.10.9:1` migration reads a 0.3.5.1 install's data from it, and a migration can read only a declared volume.

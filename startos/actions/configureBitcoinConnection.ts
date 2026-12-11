@@ -4,6 +4,7 @@ import {
 } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
+import { getBitcoinPeerBridgeAddress } from '../utils'
 
 const { InputSpec, Value } = sdk
 
@@ -39,8 +40,20 @@ export const configureBitcoinConnection = sdk.Action.withInput(
       (await storeJson.read((store) => store.bitcoinConnectionMode).once()) ??
       defaultBitcoinConnectionMode,
   }),
-  async ({ effects, input }) =>
-    storeJson.merge(effects, {
+  async ({ effects, input }) => {
+    if (
+      input.bitcoinConnectionMode === 'local-only' &&
+      !(await getBitcoinPeerBridgeAddress(effects).once())
+    ) {
+      throw new Error(
+        i18n(
+          'The local Bitcoin peer interface is unavailable. Install or update Bitcoin, or select Bisq network fallback in Configure Bitcoin Connection.',
+        ),
+      )
+    }
+
+    await storeJson.merge(effects, {
       bitcoinConnectionMode: input.bitcoinConnectionMode,
-    }),
+    })
+  },
 )

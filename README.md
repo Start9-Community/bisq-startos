@@ -133,13 +133,15 @@ Bisq's own outbound Tor connections are made by Bisq, not by StartOS, and are un
 
 ## Installation and First-Run Flow
 
-Install seeds an empty `store.json` and raises a `critical` task to set the desktop password. There is no default credential, so nothing can be reached until that task is done.
+Install seeds `store.json` and raises two critical tasks: **Set your admin password** and **Choose how Bisq connects to Bitcoin before starting**. The second opens **Configure Bitcoin Connection**. It accepts local-only mode once Bitcoin exposes its private peer interface, or fallback mode when the user explicitly selects it.
 
 Startup then runs in two steps. A oneshot checks that Bitcoin's peer listener is actually reachable — polling for roughly a minute in local-only mode, and doing nothing at all in fallback mode — and the desktop daemon only starts if it succeeds. **Local-only mode fails closed:** if your node cannot be reached, Bisq refuses to start rather than quietly falling back to strangers' Bitcoin peers.
 
+When Bitcoin's private peer interface is missing, Bisq keeps the desktop stopped and reports recovery steps in the **Bisq Desktop** health check. `main` reruns when the interface appears or the user saves fallback mode.
+
 Once the desktop opens, Bisq's own first-run wizard runs inside it. The first connection to the P2P trading network takes several minutes and is not something the package can shorten.
 
-The recommended order is therefore: install and sync Bitcoin, accept the bloom-filter task, install Bisq, run Set Admin Password, then start.
+For local-only setup, install Bitcoin, complete both Bisq setup tasks, then enable Bloom filters from the task on Bitcoin's page. Start Bitcoin before starting Bisq.
 
 ## Actions
 
@@ -159,6 +161,7 @@ Generates a new random password for the desktop login and shows it once. Run it 
 Chooses between your own node and the Bisq network's Bitcoin peers. Run it if you do not run Bitcoin on this server, or to move back to your node once you do.
 
 - **What it changes:** `bitcoinConnectionMode` in `store.json`. That single value drives three things at once: whether Bitcoin is a StartOS dependency, whether the bloom-filter task exists, and what `bisq.properties` is regenerated as.
+- **When it refuses:** saving local-only fails while Bitcoin's peer interface is absent, and the stored mode stays as it was.
 - **Cost:** the service restarts, and Bisq reconnects to a different Bitcoin source.
 - **Repeat safety:** idempotent; the last choice wins.
 - **What to know before switching to fallback:** you gain the ability to run without a local node, and you give up the trusted, private chain source. Bisq will be asking remote peers about your wallet's addresses, over Tor.
@@ -175,16 +178,15 @@ Keeps Tor isolation enabled by default and provides the upstream recovery switch
 
 ## Tasks
 
-Two, and one of them appears on a **different service's** page.
+| Task                                                | Severity   | Raised when                                            | Cleared when                              |
+| --------------------------------------------------- | ---------- | ------------------------------------------------------ | ----------------------------------------- |
+| Set your admin password                             | `critical` | At install                                             | Set Admin Password runs                   |
+| Choose how Bisq connects to Bitcoin before starting | `critical` | At install                                             | Configure Bitcoin Connection saves a mode |
+| Enable bloom filters                                | `critical` | Local-only with a peer interface and Bloom filters off | Bitcoin's config is changed to match      |
 
-| Task                    | Severity   | Raised when                                            | Cleared when                         |
-| ----------------------- | ---------- | ------------------------------------------------------ | ------------------------------------ |
-| Set your admin password | `critical` | At install                                             | Set Admin Password runs              |
-| Enable bloom filters    | `critical` | While in local-only mode and Bitcoin lacks the setting | Bitcoin's config is changed to match |
+The password and connection tasks are raised only on fresh installs. Upgrades and restores use the settings in `store.json`.
 
-The first is raised on install only, so a restore does not re-prompt for a password that came back with the backup.
-
-The second is a **dependency task**: it is created against Bitcoin's `autoconfig` action, so the user sees it on **Bitcoin's** page with no indication there that Bisq asked for it. It is declared `once: false`, which means it comes back if the setting is ever turned off again — it is a standing requirement, not a one-time setup step. Switching to fallback mode hides it and stops it blocking anything; switching back brings it back.
+The Bloom filter task appears on **Bitcoin's** page and returns if Bloom filters are turned off while Bisq is in local-only mode. If Bitcoin's private peer interface disappears, Bisq clears the task so the **Bisq Desktop** health check can report how to recover. Switching to fallback hides the task.
 
 `critical` blocks the service it belongs to from starting and suspends the ordinary controls.
 
@@ -198,7 +200,9 @@ One check, on the desktop.
 
 The check reports whether Selkies is serving, which is not the same as Bisq being usable: the desktop can be up while Bisq is still starting inside it, and the JavaFX window can take a while to appear. A green check with a blank desktop is a normal early state, not a fault.
 
-Nothing here reports on Bisq's connection to Bitcoin or to the P2P network. The Bitcoin connection is checked once, by the startup oneshot, and after that Bisq's own UI is the place to see it.
+In local-only mode without Bitcoin's peer interface, `primary` is a standalone check that fails at once with the steps to fix it, and nothing else runs.
+
+The startup oneshot checks reachability of the local listener before the desktop starts. Use Bisq's own UI to see Bitcoin and P2P connectivity once the desktop is open.
 
 ## Backups and Restore
 
@@ -215,7 +219,7 @@ A restored instance does not re-raise the password task, since the password came
 1. **x86_64 only.** This package includes the upstream x86_64 Debian build.
 2. **It is a desktop application in a browser, not a web app.** Latency, clipboard behavior, and window management are Selkies' rather than Bisq's, and the experience differs from a native install.
 3. **`bisq.properties` is regenerated on every start.** Hand edits to the Bitcoin connection do not persist; use the action.
-4. **Local-only mode fails closed.** An unreachable local node stops the service instead of silently using remote peers.
+4. **Local-only mode fails closed.** A missing or unreachable local node keeps Bisq from starting. Remote Bitcoin peers require explicit fallback.
 5. **The desktop is not a general-purpose one.** Terminals, sudo, and the applications sidebar are disabled; file transfer is not.
 6. **A machine of 8 GB or better is required.** Bisq's heap is 4 GiB there, rising to at most 8 GiB on larger machines, and DAO state can consume it, with the desktop stack on top.
 7. **First launch is slow** — joining the P2P trading network takes several minutes, every time on a fresh install.
@@ -270,8 +274,9 @@ actions:
   - configure-bitcoin-connection
   - configure-tor-sandbox
 tasks:
-  - { action: set-password, severity: critical }
+  - { action: set-password, severity: critical } # install only
+  - { action: configure-bitcoin-connection, severity: critical } # install only
   - { action: bitcoind:autoconfig, severity: critical } # on Bitcoin's page, recurring
 health_checks:
-  - primary # displayed "Bisq Desktop"
+  - primary # displayed "Bisq Desktop"; fails at once while local-only lacks Bitcoin's peer interface
 ```
